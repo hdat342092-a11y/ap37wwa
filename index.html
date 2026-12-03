@@ -7,21 +7,21 @@
 <!-- Thêm vào màn hình chính, chạy toàn màn hình (không thanh địa chỉ) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="App">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22App%22%2C%22short_name%22%3A%22App%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23f2f2f7%22%2C%22theme_color%22%3A%22%23f2f2f7%22%7D">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22App%22%2C%22short_name%22%3A%22App%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D">
 
 <title>App</title>
 
 <style>
   :root {
-    --bg: #f2f2f7;
-    --label: #000;
+    --bg: #000000;
+    --label: #ffffff;
     --btn-bg: #ffffff;
-    --btn-fg: #007aff;
-    --sep: rgba(60, 60, 67, 0.18);
+    --btn-fg: #000000;
+    --sep: rgba(84, 84, 88, 0.65);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -47,15 +47,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-    background: rgba(242, 242, 247, 0.8);
+    padding: calc(env(safe-area-inset-top) + 24px) 16px 10px;
+    background: rgba(0, 0, 0, 0.8);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
   }
 
   .title {
     margin: 0;
-    font-size: 34px;
+    font-size: 28px;
     font-weight: 700;
     letter-spacing: 0.37px;
   }
@@ -63,12 +63,12 @@
   .actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
   .icon-btn {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     border: 0;
     border-radius: 50%;
     background: var(--btn-bg);
@@ -77,11 +77,11 @@
     place-items: center;
     padding: 0;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    box-shadow: none;
     transition: transform .15s ease, opacity .15s ease;
   }
   .icon-btn:active { transform: scale(0.92); opacity: 0.7; }
-  .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+  .icon-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
   /* Nội dung */
   main {
@@ -89,7 +89,7 @@
   }
 
   .group {
-    background: #fff;
+    background: #1c1c1e;
     border-radius: 12px;
     overflow: hidden;
     margin-top: 16px;
@@ -110,7 +110,7 @@
     display: block;
     margin-top: 2px;
     font-size: 13px;
-    color: rgba(60, 60, 67, 0.6);
+    color: rgba(235, 235, 245, 0.6);
   }
 </style>
 </head>
