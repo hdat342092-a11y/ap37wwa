@@ -185,6 +185,14 @@
 
 <script>
   (function () {
+    // ===== CHỈNH TỐC ĐỘ Ở ĐÂY (đơn vị: giây) =====
+    var OPEN_SELECTED   = 0.7;   // thẻ được chọn lên đầu
+    var OPEN_OTHERS     = 0.7;   // thẻ khác rời đi (thời gian cơ bản)
+    var OPEN_STEP       = 0.15;  // cộng thêm cho mỗi thẻ xa hơn → các thẻ lệch nhịp nhau
+    var CLOSE_BASE      = 0.6;   // khi đóng: thời gian cơ bản
+    var CLOSE_STEP      = 0.12;  // khi đóng: cộng thêm cho mỗi thẻ xa hơn
+    // ===============================================
+
     var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
     var navbar = document.querySelector('.navbar');
     var sel = -1, timer = null; // thẻ luôn giữ đúng thứ tự chồng của mình, không đổi z-index
@@ -198,7 +206,7 @@
         else if (k < i) { dy = -(vt + h + 40); } // thẻ trên: cuộn lên, ẩn hẳn
         else            { dy = window.innerHeight - vt + 40; } // thẻ dưới: cuộn xuống
         // Mỗi thẻ một tốc độ khác nhau theo khoảng cách → hiệu ứng thị sai
-        c.style.transitionDuration = (k === i ? 0.9 : 0.9 + dist * 0.15) + 's';
+        c.style.transitionDuration = (k === i ? OPEN_SELECTED : OPEN_OTHERS + dist * OPEN_STEP) + 's';
         c.style.transform = 'translate3d(0,' + dy + 'px,0)';
       });
     }
@@ -214,7 +222,7 @@
       var c = cards[sel];
       sel = -1;
       cards.forEach(function (el, k) {
-        el.style.transitionDuration = (0.8 + Math.abs(k - cards.indexOf(c)) * 0.12) + 's';
+        el.style.transitionDuration = (CLOSE_BASE + Math.abs(k - cards.indexOf(c)) * CLOSE_STEP) + 's';
         el.style.transform = 'translate3d(0,0,0)';
       });
       // Mở khóa cuộn và đưa trang về đầu trang cùng lúc các thẻ trở lại
