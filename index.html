@@ -187,7 +187,7 @@
   (function () {
     var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
     var navbar = document.querySelector('.navbar');
-    var sel = -1, timer = null;
+    var sel = -1, timer = null; // thẻ luôn giữ đúng thứ tự chồng của mình, không đổi z-index
 
     function place(i) {
       var top = navbar.getBoundingClientRect().bottom + 8; // vị trí đầu danh sách
@@ -208,7 +208,6 @@
       clearTimeout(timer);
       sel = i;
       document.documentElement.style.overflow = 'hidden'; // khóa cuộn khi đang mở
-      cards[i].style.zIndex = 50;
       place(i);
     }
 
@@ -220,10 +219,9 @@
         el.style.transform = 'translate3d(0,0,0)';
         el.style.opacity = 1;
       });
-      timer = setTimeout(function () {
-        c.style.zIndex = '';
-        document.documentElement.style.overflow = '';
-      }, 750);
+      // Mở khóa cuộn và đưa trang về đầu trang cùng lúc các thẻ trở lại
+      document.documentElement.style.overflow = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     cards.forEach(function (c, i) {
