@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+
+<!-- Thêm vào màn hình chính, chạy toàn màn hình (không thanh địa chỉ) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="App">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22App%22%2C%22short_name%22%3A%22App%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23f2f2f7%22%2C%22theme_color%22%3A%22%23f2f2f7%22%7D">
+
+<title>App</title>
+
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --label: #000;
+    --btn-bg: #ffffff;
+    --btn-fg: #007aff;
+    --sep: rgba(60, 60, 67, 0.18);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--label);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+                 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    overscroll-behavior: none;
+  }
+
+  /* Thanh tiêu đề */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    background: rgba(242, 242, 247, 0.8);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .title {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 0.37px;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); opacity: 0.7; }
+  .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+  /* Nội dung */
+  main {
+    padding: 8px 16px calc(env(safe-area-inset-bottom) + 24px);
+  }
+
+  .group {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  .row {
+    padding: 14px 16px;
+    font-size: 17px;
+    position: relative;
+  }
+  .row + .row::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 16px; right: 0;
+    height: 0.5px;
+    background: var(--sep);
+  }
+  .row small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: rgba(60, 60, 67, 0.6);
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <h1 class="title">App</h1>
+  <div class="actions">
+    <!-- Dấu cộng (kiểu SF Symbols: plus) -->
+    <button class="icon-btn" aria-label="Thêm">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M10 2.5a1.1 1.1 0 0 1 1.1 1.1v5.3h5.3a1.1 1.1 0 0 1 0 2.2h-5.3v5.3a1.1 1.1 0 0 1-2.2 0v-5.3H3.6a1.1 1.1 0 0 1 0-2.2h5.3V3.6A1.1 1.1 0 0 1 10 2.5Z"/>
+      </svg>
+    </button>
+    <!-- Ba chấm (kiểu SF Symbols: ellipsis) -->
+    <button class="icon-btn" aria-label="Thêm tùy chọn">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="3.5" cy="10" r="1.9"/>
+        <circle cx="10" cy="10" r="1.9"/>
+        <circle cx="16.5" cy="10" r="1.9"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="group">
+    <div class="row">Mục đầu tiên<small>Mô tả ngắn</small></div>
+    <div class="row">Mục thứ hai<small>Mô tả ngắn</small></div>
+    <div class="row">Mục thứ ba<small>Mô tả ngắn</small></div>
+  </div>
+</main>
+
+</body>
+</html>
