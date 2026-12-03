@@ -39,6 +39,10 @@
     overscroll-behavior: none;
   }
 
+  /* Ẩn thanh cuộn */
+  html { scrollbar-width: none; -ms-overflow-style: none; }
+  ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
   /* Thanh tiêu đề */
   .navbar {
     position: sticky;
@@ -104,6 +108,10 @@
     background-size: cover;
     background-position: center;
     isolation: isolate;
+    cursor: pointer;
+    will-change: transform, opacity;
+    transition-property: transform, opacity;
+    transition-timing-function: cubic-bezier(0.22, 0.9, 0.24, 1);
   }
   /* Thẻ dưới che 2/3 chiều cao thẻ trên */
   .card + .card {
@@ -173,6 +181,58 @@
   </div>
 </main>
 
+
+
+<script>
+  (function () {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var navbar = document.querySelector('.navbar');
+    var sel = -1, timer = null;
+
+    function place(i) {
+      var top = navbar.getBoundingClientRect().bottom + 8; // vị trí đầu danh sách
+      cards.forEach(function (c, k) {
+        var vt = c.offsetTop - window.scrollY;  // vị trí gốc (không tính transform)
+        var h = c.offsetHeight, dy, op = 1, dist = Math.abs(k - i);
+        if (k === i)      dy = top - vt;                        // thẻ chọn lên đầu
+        else if (k < i) { dy = -(vt + h + 40);          op = 0; } // thẻ trên: cuộn lên, ẩn hẳn
+        else            { dy = window.innerHeight - vt + 40; op = 0; } // thẻ dưới: cuộn xuống
+        // Mỗi thẻ một tốc độ khác nhau theo khoảng cách → hiệu ứng thị sai
+        c.style.transitionDuration = (k === i ? 0.6 : 0.45 + dist * 0.09) + 's';
+        c.style.transform = 'translate3d(0,' + dy + 'px,0)';
+        c.style.opacity = op;
+      });
+    }
+
+    function open(i) {
+      clearTimeout(timer);
+      sel = i;
+      document.documentElement.style.overflow = 'hidden'; // khóa cuộn khi đang mở
+      cards[i].style.zIndex = 50;
+      place(i);
+    }
+
+    function close() {
+      var c = cards[sel];
+      sel = -1;
+      cards.forEach(function (el, k) {
+        el.style.transitionDuration = (0.5 + Math.abs(k - cards.indexOf(c)) * 0.09) + 's';
+        el.style.transform = 'translate3d(0,0,0)';
+        el.style.opacity = 1;
+      });
+      timer = setTimeout(function () {
+        c.style.zIndex = '';
+        document.documentElement.style.overflow = '';
+      }, 750);
+    }
+
+    cards.forEach(function (c, i) {
+      c.addEventListener('click', function () { sel === i ? close() : (sel < 0 ? open(i) : null); });
+    });
+
+    window.addEventListener('resize', function () { if (sel >= 0) place(sel); });
+  })();
+</script>
 
 </body>
 </html>
