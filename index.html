@@ -132,6 +132,25 @@
     letter-spacing: 0.2px;
     color: #fff;
   }
+  /* Màn hình khóa passkey trên thẻ */
+  .lock {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    padding: 0 20px;
+    text-align: center;
+    color: #fff;
+    font-size: 15px; font-weight: 600;
+    background: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  .lock.show { opacity: 1; pointer-events: auto; }
+  .lock svg { width: 28px; height: 28px; fill: currentColor; }
+  .lock small { font-size: 13px; font-weight: 400; opacity: 0.7; }
 </style>
 </head>
 <body>
@@ -186,25 +205,110 @@
 <script>
   (function () {
     // ===== CHỈNH TỐC ĐỘ Ở ĐÂY (đơn vị: giây) =====
-    var OPEN_SELECTED   = 0.7;   // thẻ được chọn lên đầu
-    var OPEN_OTHERS     = 0.7;   // thẻ khác rời đi (thời gian cơ bản)
+    var OPEN_SELECTED   = 0.9;   // thẻ được chọn lên đầu
+    var OPEN_OTHERS     = 0.9;   // thẻ khác rời đi (thời gian cơ bản)
     var OPEN_STEP       = 0.15;  // cộng thêm cho mỗi thẻ xa hơn → các thẻ lệch nhịp nhau
-    var CLOSE_BASE      = 0.6;   // khi đóng: thời gian cơ bản
+    var CLOSE_BASE      = 0.8;   // khi đóng: thời gian cơ bản
     var CLOSE_STEP      = 0.12;  // khi đóng: cộng thêm cho mỗi thẻ xa hơn
     // ===============================================
 
     var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
     var navbar = document.querySelector('.navbar');
-    var sel = -1, timer = null; // thẻ luôn giữ đúng thứ tự chồng của mình, không đổi z-index
+    var sel = -1;
+    // closed | opening | authing | locked | open
+    var state = 'closed';
 
+    var LOCK_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5A4.5 4.5 0 0 0 5.5 6v2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V6A4.5 4.5 0 0 0 10 1.5Zm2.5 6.5h-5V6a2.5 2.5 0 0 1 5 0v2Z"/></svg>';
+
+    /* ---------- Passkey (WebAuthn) ---------- */
+    var KEY = 'passkey-id';
+    function b64u(buf) {
+      var b = new Uint8Array(buf), s = '';
+      for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+      return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function unb64u(str) {
+      str = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (str.length % 4) str += '=';
+      var s = atob(str), b = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+      return b;
+    }
+    function rand(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+    function getSaved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function setSaved(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+    // Lần đầu: tạo passkey. Các lần sau: xác thực bằng passkey đã tạo.
+    function passkey() {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        return Promise.reject(new Error('unsupported'));
+      }
+      var id = getSaved();
+      if (id) {
+        return navigator.credentials.get({ publicKey: {
+          challenge: rand(32),
+          rpId: location.hostname,
+          allowCredentials: [{ type: 'public-key', id: unb64u(id) }],
+          userVerification: 'required',
+          timeout: 60000
+        }});
+      }
+      return navigator.credentials.create({ publicKey: {
+        challenge: rand(32),
+        rp: { name: 'App', id: location.hostname },
+        user: { id: rand(16), name: 'app-user', displayName: 'App' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+        timeout: 60000
+      }}).then(function (cred) { setSaved(b64u(cred.rawId)); return cred; });
+    }
+
+    /* ---------- Lớp khóa trên thẻ ---------- */
+    function lockEl(card) {
+      var el = card.querySelector('.lock');
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'lock';
+        card.appendChild(el);
+      }
+      return el;
+    }
+    function showLock(card, title, sub) {
+      var el = lockEl(card);
+      el.innerHTML = LOCK_ICON + '<span>' + title + '</span>' + (sub ? '<small>' + sub + '</small>' : '');
+      void el.offsetWidth;
+      el.classList.add('show');
+    }
+    function hideLock(card) { var el = card.querySelector('.lock'); if (el) el.classList.remove('show'); }
+
+    function authenticate() {
+      var card = cards[sel];
+      state = 'authing';
+      showLock(card, getSaved() ? 'Đang xác thực…' : 'Tạo passkey…');
+      passkey().then(function () {
+        if (state !== 'authing') return;
+        state = 'open';
+        hideLock(card);
+      }).catch(function (err) {
+        if (state !== 'authing') return;
+        state = 'locked';
+        if (err && err.message === 'unsupported') {
+          showLock(card, 'Không hỗ trợ passkey', 'Cần HTTPS và trình duyệt hỗ trợ WebAuthn');
+        } else {
+          showLock(card, 'Chạm để mở khóa bằng passkey', 'Chạm ra ngoài để đóng');
+        }
+      });
+    }
+
+    /* ---------- Hiệu ứng mở / đóng ---------- */
     function place(i) {
       var top = navbar.getBoundingClientRect().bottom + 8; // vị trí đầu danh sách
       cards.forEach(function (c, k) {
         var vt = c.offsetTop - window.scrollY;  // vị trí gốc (không tính transform)
         var h = c.offsetHeight, dy, dist = Math.abs(k - i);
         if (k === i)      dy = top - vt;                        // thẻ chọn lên đầu
-        else if (k < i) { dy = -(vt + h + 40); } // thẻ trên: cuộn lên, ẩn hẳn
-        else            { dy = window.innerHeight - vt + 40; } // thẻ dưới: cuộn xuống
+        else if (k < i) { dy = -(vt + h + 40); }                // thẻ trên: cuộn lên, ẩn hẳn
+        else            { dy = window.innerHeight - vt + 40; }  // thẻ dưới: cuộn xuống
         // Mỗi thẻ một tốc độ khác nhau theo khoảng cách → hiệu ứng thị sai
         c.style.transitionDuration = (k === i ? OPEN_SELECTED : OPEN_OTHERS + dist * OPEN_STEP) + 's';
         c.style.transform = 'translate3d(0,' + dy + 'px,0)';
@@ -212,17 +316,22 @@
     }
 
     function open(i) {
-      clearTimeout(timer);
       sel = i;
+      state = 'opening';
       document.documentElement.style.overflow = 'hidden'; // khóa cuộn khi đang mở
       place(i);
+      // Thẻ mở xong rồi mới yêu cầu passkey
+      setTimeout(function () { if (state === 'opening' && sel === i) authenticate(); },
+                 OPEN_SELECTED * 1000 + 100);
     }
 
     function close() {
-      var c = cards[sel];
+      var from = sel;
+      hideLock(cards[from]);
       sel = -1;
+      state = 'closed';
       cards.forEach(function (el, k) {
-        el.style.transitionDuration = (CLOSE_BASE + Math.abs(k - cards.indexOf(c)) * CLOSE_STEP) + 's';
+        el.style.transitionDuration = (CLOSE_BASE + Math.abs(k - from) * CLOSE_STEP) + 's';
         el.style.transform = 'translate3d(0,0,0)';
       });
       // Mở khóa cuộn và đưa trang về đầu trang cùng lúc các thẻ trở lại
@@ -231,7 +340,17 @@
     }
 
     cards.forEach(function (c, i) {
-      c.addEventListener('click', function () { sel === i ? close() : (sel < 0 ? open(i) : null); });
+      c.addEventListener('click', function () {
+        if (state === 'closed') open(i);
+        else if (sel === i && state === 'locked') authenticate();
+        else if (sel === i && state === 'open') close();
+      });
+    });
+
+    // Chạm ra ngoài thẻ để đóng (khi thẻ đang bị khóa hoặc đang mở)
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.card') || e.target.closest('.navbar')) return;
+      if (state === 'locked' || state === 'open') close();
     });
 
     window.addEventListener('resize', function () { if (sel >= 0) place(sel); });
